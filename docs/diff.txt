@@ -1,0 +1,101 @@
+--- original/main.js
++++ patched/main.js
+@@ -12978,6 +12978,7 @@
+ 	reloadPageMenu: "Reload Page",
+ 	toggleDevToolsMenu: "Developer tools",
+ 	restartAppHostMenu: "Restart App and Host",
++	restartAppMenu: "Restart DeepSeek Harness",
+ 	updateConfigurationFailed: "Update settings could not be applied. Fix the configuration file and restart, or select an update channel in Settings.",
+ 	updateConfigurationRead: "Settings file error; updates are paused",
+ 	updateConfigurationFormat: "Settings file error; updates are paused",
+@@ -13171,6 +13172,7 @@
+ 		reloadPageMenu: "刷新页面",
+ 		toggleDevToolsMenu: "开发者工具",
+ 		restartAppHostMenu: "重启应用与 Host",
++		restartAppMenu: "重启 DeepSeek Harness",
+ 		updateConfigurationFailed: "更新配置无法应用。请修正配置文件并重启，或在设置中选择更新渠道。",
+ 		updateConfigurationRead: "配置文件异常，更新已暂停",
+ 		updateConfigurationFormat: "配置文件异常，更新已暂停",
+@@ -13362,6 +13364,7 @@
+ 		reloadPageMenu: "ページを再読み込み",
+ 		toggleDevToolsMenu: "開発者ツール",
+ 		restartAppHostMenu: "アプリとホストを再起動",
++		restartAppMenu: "DeepSeek Harness を再起動",
+ 		updateConfigurationFailed: "更新設定を適用できませんでした。設定ファイルを修正して再起動するか、設定で更新チャンネルを選択してください。",
+ 		updateConfigurationRead: "設定ファイルに問題があるため、更新を停止しています",
+ 		updateConfigurationFormat: "設定ファイルに問題があるため、更新を停止しています",
+@@ -13553,6 +13556,7 @@
+ 		reloadPageMenu: "Recargar página",
+ 		toggleDevToolsMenu: "Herramientas de desarrollo",
+ 		restartAppHostMenu: "Reiniciar la aplicación y el host",
++		restartAppMenu: "Reiniciar DeepSeek Harness",
+ 		updateConfigurationFailed: "No se pudo aplicar la configuración de actualización. Corrige el archivo y reinicia, o selecciona un canal en Ajustes.",
+ 		updateConfigurationRead: "Error en el archivo de ajustes; actualizaciones pausadas",
+ 		updateConfigurationFormat: "Error en el archivo de ajustes; actualizaciones pausadas",
+@@ -13744,6 +13748,7 @@
+ 		reloadPageMenu: "Recharger la page",
+ 		toggleDevToolsMenu: "Outils de développement",
+ 		restartAppHostMenu: "Redémarrez l'application et l'hôte",
++		restartAppMenu: "Redémarrer DeepSeek Harness",
+ 		updateConfigurationFailed: "Impossible d’appliquer les paramètres de mise à jour. Corrigez le fichier et redémarrez, ou sélectionnez un canal dans les paramètres.",
+ 		updateConfigurationRead: "Erreur du fichier de paramètres ; mises à jour suspendues",
+ 		updateConfigurationFormat: "Erreur du fichier de paramètres ; mises à jour suspendues",
+@@ -13935,6 +13940,7 @@
+ 		reloadPageMenu: "Seite neu laden",
+ 		toggleDevToolsMenu: "Entwicklertools",
+ 		restartAppHostMenu: "Anwendung und Host neu starten",
++		restartAppMenu: "DeepSeek Harness neu starten",
+ 		updateConfigurationFailed: "Die Update-Einstellungen konnten nicht angewendet werden. Korrigiere die Datei und starte neu, oder wähle in den Einstellungen einen Update-Kanal.",
+ 		updateConfigurationRead: "Fehler in der Einstellungsdatei; Updates pausiert",
+ 		updateConfigurationFormat: "Fehler in der Einstellungsdatei; Updates pausiert",
+@@ -14126,6 +14132,7 @@
+ 		reloadPageMenu: "Обновить страницу",
+ 		toggleDevToolsMenu: "Инструменты разработчика",
+ 		restartAppHostMenu: "Перезапустите приложение и хост.",
++		restartAppMenu: "Перезапустить DeepSeek Harness",
+ 		updateConfigurationFailed: "Не удалось применить настройки обновления. Исправьте файл и перезапустите приложение или выберите канал в настройках.",
+ 		updateConfigurationRead: "Ошибка файла настроек; обновления приостановлены",
+ 		updateConfigurationFormat: "Ошибка файла настроек; обновления приостановлены",
+@@ -14317,6 +14324,7 @@
+ 		reloadPageMenu: "Recarregar página",
+ 		toggleDevToolsMenu: "Ferramentas do desenvolvedor",
+ 		restartAppHostMenu: "Reinicie o aplicativo e o host",
++		restartAppMenu: "Reiniciar o DeepSeek Harness",
+ 		updateConfigurationFailed: "Não foi possível aplicar as configurações de atualização. Corrija o arquivo e reinicie, ou selecione um canal nas configurações.",
+ 		updateConfigurationRead: "Erro no arquivo de configurações; atualizações pausadas",
+ 		updateConfigurationFormat: "Erro no arquivo de configurações; atualizações pausadas",
+@@ -21313,6 +21321,8 @@
+ 		},
+ 		{ type: "separator" }
+ 	] : [];
++	/** Set by the Restart menu entry: finishQuit relaunches once shutdown completes. */
++	let relaunchOnQuit = false;
+ 	const applicationItems = () => [
+ 		process.platform === "win32" ? {
+ 			label: currentDesktopLocale().messages.aboutMenu,
+@@ -21356,6 +21366,14 @@
+ 		},
+ 		{ type: "separator" },
+ 		...hideCommands,
++		{
++			label: currentDesktopLocale().messages.restartAppMenu,
++			click: () => {
++				if (quitting) return;
++				relaunchOnQuit = true;
++				quitWithoutConfirmation();
++			}
++		},
+ 		{
+ 			role: "quit",
+ 			...darwin ? { label: currentDesktopLocale().messages.quitApplication } : process.platform === "win32" ? { label: currentDesktopLocale().messages.exitApplication } : {}
+@@ -21647,6 +21665,10 @@
+ 		sessionEnding = true;
+ 	});
+ 	const finishQuit = () => {
++		if (relaunchOnQuit) {
++			relaunchOnQuit = false;
++			app.relaunch();
++		}
+ 		quitting = true;
+ 		shuttingDown = true;
+ 		updateJournal?.action("quit-requested");
